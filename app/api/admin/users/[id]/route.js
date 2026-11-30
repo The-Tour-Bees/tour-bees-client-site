@@ -3,8 +3,9 @@ import { z } from "zod";
 import User from "../../../../../models/User";
 import { begin, handleError, json } from "../../../../../lib/auth/api";
 import { apiUser } from "../../../../../lib/auth/guard";
+import { generateTempPassword, hashPassword } from "../../../../../lib/auth/password";
 
-const schema = z.object({ action: z.enum(["approve", "reject", "activate", "deactivate"]) });
+const schema = z.object({ action: z.enum(["approve", "reject", "activate", "deactivate", "resetPassword"]) });
 
 export async function PATCH(request, { params }) {
   try {
@@ -21,6 +22,20 @@ export async function PATCH(request, { params }) {
     if (!user) return json({ error: "User not found." }, 404);
     if (String(user._id) === String(admin._id) && data.action !== "activate") {
       return json({ error: "You cannot change your own account here." }, 400);
+    }
+
+    if (data.action === "resetPassword") {
+      // Temporary passwords are only ever shown once (at creation), so an
+      // admin reset is the recovery path: issue a fresh one and return it in
+      // this response for the admin to hand over. The user must change it at
+      // their next sign-in.
+      const temporaryPassword = generateTempPassword();
+      user.passwordHash = await hashPassword(temporaryPassword);
+      user.mustChangePassword = true;
+      user.failedLogins = 0;
+      user.lockedUntil = null;
+      await user.save();
+      return json({ ok: true, temporaryPassword });
     }
 
     if (data.action === "approve") {
