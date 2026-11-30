@@ -56,3 +56,27 @@ export async function PATCH(request, { params }) {
     return handleError(err);
   }
 }
+
+export async function DELETE(request, { params }) {
+  try {
+    const { user: admin, error } = await apiUser(["admin"]);
+    if (error) return error;
+
+    const { id } = await params;
+    if (!mongoose.isValidObjectId(id)) return json({ error: "User not found." }, 404);
+
+    const user = await User.findById(id);
+    if (!user) return json({ error: "User not found." }, 404);
+    if (String(user._id) === String(admin._id)) {
+      return json({ error: "You cannot delete your own account." }, 400);
+    }
+    if (user.accountType === "admin") {
+      return json({ error: "Admin accounts cannot be deleted here." }, 400);
+    }
+
+    await user.deleteOne();
+    return json({ ok: true });
+  } catch (err) {
+    return handleError(err);
+  }
+}
