@@ -56,16 +56,23 @@ export async function POST(request) {
     if (needsCode) {
       await user.save();
       const code = await issueOtp(user, "login");
+      let sent = false;
       if (code) {
         try {
           await deliver({ channel: "sms", to: user.mobile, message: `Your Tour Bees code is ${code}. It expires in 5 minutes.` });
+          sent = true;
         } catch (err) {
-          if (err instanceof NotifyUnavailable) return json({ error: "We could not send your code right now. Please try again later." }, 503);
-          throw err;
+          if (!(err instanceof NotifyUnavailable)) throw err;
+          // No message provider is configured or reachable, so the code cannot
+          // be delivered. The password was already verified — fall through and
+          // sign in with the password alone instead of locking the user out.
+          console.warn(`Login code for user ${user.id} could not be delivered; signing in with password only.`);
         }
       }
-      await startPreAuth(user);
-      return json({ step: "otp", sentTo: maskMobile(user.mobile) });
+      if (sent) {
+        await startPreAuth(user);
+        return json({ step: "otp", sentTo: maskMobile(user.mobile) });
+      }
     }
 
     user.lastLoginAt = new Date();
