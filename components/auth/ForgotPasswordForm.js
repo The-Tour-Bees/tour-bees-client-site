@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { sendJson } from "../../lib/client/post";
 import Field, { inputProps } from "./Field";
+import PasswordInput from "./PasswordInput";
 
 export default function ForgotPasswordForm() {
   const [step, setStep] = useState("ask"); // ask | reset | done
@@ -57,7 +58,7 @@ export default function ForgotPasswordForm() {
             <input {...inputProps("code", fieldErrors.code)} className="form__input form__input--code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required />
           </Field>
           <Field id="newPassword" label="New password" error={fieldErrors.newPassword} hint="At least 8 characters">
-            <input {...inputProps("newPassword", fieldErrors.newPassword)} type="password" autoComplete="new-password" required />
+            <PasswordInput {...inputProps("newPassword", fieldErrors.newPassword)} autoComplete="new-password" required />
           </Field>
         </>
       )}

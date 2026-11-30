@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { sendJson } from "../../lib/client/post";
 import Field, { inputProps } from "./Field";
+import PasswordInput from "./PasswordInput";
 
 export default function LoginForm() {
   const [step, setStep] = useState("credentials"); // credentials | otp
@@ -51,7 +52,7 @@ export default function LoginForm() {
             <input {...inputProps("identifier", fieldErrors.identifier)} type="text" autoComplete="username" required />
           </Field>
           <Field id="password" label="Password" error={fieldErrors.password}>
-            <input {...inputProps("password", fieldErrors.password)} type="password" autoComplete="current-password" required />
+            <PasswordInput {...inputProps("password", fieldErrors.password)} autoComplete="current-password" required />
           </Field>
           <Link href="/forgot-password" className="auth-form__link">Forgot password?</Link>
         </>

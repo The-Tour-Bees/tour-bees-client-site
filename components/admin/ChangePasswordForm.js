@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { sendJson } from "../../lib/client/post";
 import Field, { inputProps } from "../auth/Field";
+import PasswordInput from "../auth/PasswordInput";
 
 export default function ChangePasswordForm({ forced }) {
   const [busy, setBusy] = useState(false);
@@ -27,10 +28,10 @@ export default function ChangePasswordForm({ forced }) {
       <h2>{forced ? "Choose a new password" : "Change password"}</h2>
       {forced && <p className="admin-muted">You are using a temporary password. Choose your own before you continue.</p>}
       <Field id="currentPassword" label={forced ? "Temporary password" : "Current password"} required error={fe.currentPassword}>
-        <input {...inputProps("currentPassword", fe.currentPassword)} type="password" autoComplete="current-password" />
+        <PasswordInput {...inputProps("currentPassword", fe.currentPassword)} autoComplete="current-password" />
       </Field>
       <Field id="newPassword" label="New password" required error={fe.newPassword} hint="At least 8 characters">
-        <input {...inputProps("newPassword", fe.newPassword)} type="password" autoComplete="new-password" />
+        <PasswordInput {...inputProps("newPassword", fe.newPassword)} autoComplete="new-password" />
       </Field>
       {error && <div className="form__alert" role="alert">{error}</div>}
       <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? "Saving…" : "Save password"}</button>
